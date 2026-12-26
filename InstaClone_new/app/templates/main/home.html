@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Instagram{% endblock %}
+{% block content %}
+<div class="home-layout">
+  <section class="feed-column" aria-label="Home feed">
+    <section class="stories" aria-label="Available accounts">
+      <a class="story" href="{{ url_for('main.story_create_page') }}"><span class="story-ring own-story-ring"><span class="story-avatar">{{ current_user.username[0]|upper }}</span></span><span>Your story</span></a>
+      {% for owner in story_users %}
+      <a class="story" href="{{ url_for('main.story_viewer', user_id=owner.id) }}"><span class="story-ring {% if owner.id in seen_user_ids %}seen{% endif %}"><span class="story-avatar">{{ owner.username[0]|upper }}</span></span><span>{{ owner.username }}</span></a>
+      {% endfor %}
+    </section>
+    {% if posts %}
+      {% for post in posts %}
+      <article class="post-card" data-post-id="{{ post.id }}">
+        <header class="post-header">
+          <div class="post-avatar">{{ post.author.username[0]|upper }}</div>
+          <div class="post-header-main"><a href="{{ url_for('main.profile_view', username=post.author.username) }}"><strong>{{ post.author.username }}</strong></a><small>{{ post.created_at.strftime('%b %d') }} · Original audio</small></div>
+          <button class="post-menu" type="button" aria-label="Post menu">•••</button>
+        </header>
+        <img class="post-media" src="{{ url_for('main.uploaded_file', filename=post.media_path) }}" alt="{{ post.caption or 'Post image' }}" loading="lazy">
+        <div class="post-actions">
+          <button class="post-action like-button" type="button" aria-label="Like" data-liked="{{ 'true' if post.likes and current_user.id in post.likes|map(attribute='user_id')|list else 'false' }}"><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78z"/></svg></button>
+          <button class="post-action comment-focus" type="button" aria-label="Comment"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.5 9.7 9.7 0 0 1-4-.9L3 21l1.7-5A8.5 8.5 0 1 1 21 11.5z"/></svg></button>
+          <button class="post-action post-share" type="button" aria-label="Share post" data-post-id="{{ post.id }}"><svg viewBox="0 0 24 24"><path d="m22 2-7.7 20-4.1-8.2L2 9.7z"/><path d="M22 2 10.2 13.8"/></svg></button>
+          <button class="post-action post-save" type="button" aria-label="Save post" data-saved="{{ 'true' if post.id in saved_ids else 'false' }}"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button>
+        </div>
+        <div class="post-counts"><strong class="like-count">{{ post.likes|length }}</strong> likes · <strong class="comment-count">{{ post.comments|length }}</strong> comments</div>
+        {% if post.caption %}<p class="post-caption"><strong>{{ post.author.username }}</strong> {{ post.caption }}</p>{% endif %}
+        <div class="comment-list">
+          {% for comment in post.comments[:3] %}
+          <p data-comment-id="{{ comment.id }}"><a href="{{ url_for('main.profile_view', username=comment.author.username) }}"><strong>{{ comment.author.username }}</strong></a> {{ comment.text }}{% if comment.user_id == current_user.id %}<button type="button" class="delete-comment" aria-label="Delete comment">Delete</button>{% endif %}</p>
+          {% endfor %}
+        </div>
+        <form class="comment-form">
+          <input name="text" maxlength="2200" placeholder="Add a comment…" aria-label="Add a comment" required>
+          <button type="submit">Post</button>
+        </form>
+      </article>
+      {% endfor %}
+    {% else %}
+      <section class="empty-feed">
+        <div class="empty-icon">⌂</div>
+        <h1>Your feed is ready</h1>
+        <p>Posts from accounts you follow and posts you create will appear here.</p>
+        <a class="primary-link" href="{{ url_for('main.create') }}">Create a post</a>
+      </section>
+    {% endif %}
+  </section>
+  <aside class="desktop-right-panel" aria-label="Suggestions">
+    <div class="suggested-profile">
+      <span class="suggested-avatar">{{ current_user.username[0]|upper }}</span>
+      <div><strong>{{ current_user.username }}</strong><small>{{ current_user.display_name }}</small></div>
+      <a href="{{ url_for('main.profile') }}">Switch</a>
+    </div>
+    <div class="suggested-heading"><span>Suggested for you</span><a href="{{ url_for('main.explore') }}">See All</a></div>
+    {% for suggested in suggested_users %}
+    <div class="suggested-profile">
+      <span class="suggested-avatar">{{ suggested.username[0]|upper }}</span>
+      <div><strong>{{ suggested.username }}</strong><small>{{ suggested.display_name }}</small></div>
+      <a href="{{ url_for('main.profile_view', username=suggested.username) }}">View</a>
+    </div>
+    {% else %}
+    <p class="suggested-empty">No other accounts to suggest.</p>
+    {% endfor %}
+  </aside>
+</div>
+{% endblock %}

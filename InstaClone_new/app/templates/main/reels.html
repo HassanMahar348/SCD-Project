@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Reels · Instagram{% endblock %}
+{% block body_class %}reels-page{% endblock %}
+{% block content %}
+<section class="reels-page-shell">
+  <div class="reel-upload-toggle">
+    <button id="open-reel-upload" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M12 8v8M8 12h8"/></svg>
+      Create reel
+    </button>
+  </div>
+  <div id="reel-upload-panel" class="reel-upload-panel" hidden>
+    <form id="reel-upload-form" method="post" enctype="multipart/form-data" action="{{ url_for('main.upload_reel') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <h2>Create reel</h2>
+      <label>Video
+        <input id="reel-video" name="video" type="file" accept="video/mp4,video/webm" required>
+      </label>
+      <video id="reel-preview" controls hidden></video>
+      <input id="reel-duration" name="duration" type="hidden">
+      <label>Caption
+        <textarea name="caption" maxlength="2200" rows="3"></textarea>
+      </label>
+      <p id="reel-upload-status" class="form-error" role="status"></p>
+      <button class="primary-button" type="submit">Upload reel</button>
+      <button id="close-reel-upload" type="button">Cancel</button>
+    </form>
+  </div>
+
+  {% if reels %}
+    <div class="reels-feed" aria-label="Reels">
+      {% for reel in reels %}
+        <article class="reel-item" data-reel-id="{{ reel.id }}">
+          <video class="reel-video" src="{{ url_for('main.reel_media', filename=reel.video_path) }}" loop muted playsinline preload="metadata"></video>
+          <div class="reel-gradient"></div>
+          <div class="reel-info">
+            <a class="reel-creator" href="{{ url_for('main.profile_view', username=reel.author.username) }}">
+              {% if reel.author.profile_picture %}
+                <img src="{{ url_for('main.uploaded_file', filename=reel.author.profile_picture) }}" alt="">
+              {% else %}
+                <span class="mini-avatar">{{ reel.author.username[0]|upper }}</span>
+              {% endif %}
+              <strong>{{ reel.author.username }}</strong>
+            </a>
+            {% if reel.caption %}<p>{{ reel.caption }}</p>{% endif %}
+            {% if reel.duration %}<small>{{ "%.1f"|format(reel.duration) }} seconds</small>{% endif %}
+          </div>
+          <div class="reel-actions">
+            <button class="reel-like" type="button" data-liked="{{ 'true' if reel.id in liked_ids else 'false' }}" aria-label="Like reel">
+              <span class="reel-action-icon reel-like-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78z"/></svg></span><small class="reel-like-count">{{ reel.likes|length }}</small>
+            </button>
+            <button class="reel-mute" type="button" aria-label="Unmute reel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15 9.5a4 4 0 0 1 0 5"/></svg></button>
+            <button class="reel-play" type="button" aria-label="Pause reel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></button>
+            <button class="reel-share" type="button" aria-label="Share reel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m22 2-7.7 20-4.1-8.2L2 9.7z"/><path d="M22 2 10.2 13.8"/></svg></button>
+            {% if reel.user_id == current_user.id %}
+              <button class="reel-delete" type="button" aria-label="Delete reel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V3h8v3M6 6l1 15h10l1-15M10 10v7M14 10v7"/></svg></button>
+            {% endif %}
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="reel-placeholder"><div class="reel-empty"><span class="reel-icon">▱</span><h1>Reels</h1><p>No reels yet. Create the first reel.</p></div></div>
+  {% endif %}
+</section>
+{% endblock %}

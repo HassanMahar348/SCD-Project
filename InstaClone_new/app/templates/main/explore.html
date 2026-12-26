@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Explore · Instagram{% endblock %}
+{% block content %}
+<section class="page-section explore-page">
+  <form class="explore-search" role="search" onsubmit="return false">
+    <label for="explore-query" class="sr-only">Search</label>
+    <input id="explore-query" type="search" placeholder="Search users or posts" autocomplete="off">
+  </form>
+  <div id="search-results" class="search-results" hidden></div>
+  {% if posts %}
+    <div class="explore-grid">
+      {% for post in posts %}
+        <a class="explore-item" href="{{ url_for('main.post_detail', post_id=post.id) }}">
+          <img src="{{ url_for('main.uploaded_file', filename=post.media_path) }}" alt="{{ post.caption or 'Explore post' }}" loading="lazy">
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <h1>Explore</h1>
+      <p>No posts to discover yet.</p>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

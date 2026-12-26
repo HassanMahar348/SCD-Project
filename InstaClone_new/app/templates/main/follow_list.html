@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}{{ list_title }} · Instagram{% endblock %}
+{% block content %}
+<section class="follow-list-page">
+  <h1>{{ list_title }}</h1>
+  {% if users %}
+    <div class="follow-list">
+      {% for user in users %}
+        <a href="{{ url_for('main.profile_view', username=user.username) }}" class="follow-list-user">
+          {% if user.profile_picture %}
+            <img src="{{ url_for('main.uploaded_file', filename=user.profile_picture) }}" alt="">
+          {% else %}
+            <span class="mini-avatar">{{ user.username[0]|upper }}</span>
+          {% endif %}
+          <span><strong>{{ user.username }}</strong><small>{{ user.display_name }}</small></span>
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state"><p>No {{ list_title|lower }} yet.</p></div>
+  {% endif %}
+</section>
+{% endblock %}

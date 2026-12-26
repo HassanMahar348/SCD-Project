@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Saved · Instagram{% endblock %}
+{% block content %}
+<section class="page-section saved-page">
+  <h1>Saved</h1>
+  {% if posts %}
+    <div class="profile-grid">
+      {% for post in posts %}
+        <a href="{{ url_for('main.post_detail', post_id=post.id) }}"><img src="{{ url_for('main.uploaded_file', filename=post.media_path) }}" alt="{{ post.caption or 'Saved post' }}"></a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state"><h2>No saved posts</h2><p>Posts you save will appear here.</p></div>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Settings · Instagram{% endblock %}
+{% block content %}
+<section class="settings-page">
+  <aside class="settings-nav"><h1>Settings</h1><a class="active" href="{{ url_for('main.settings') }}">Edit profile</a><a href="{{ url_for('main.saved_posts', username=current_user.username) }}">Saved posts</a></aside>
+  <div class="settings-content">
+    <h2>Edit profile</h2>
+    {% if error %}<p class="form-error" role="alert">{{ error }}</p>{% endif %}
+    <form method="post" enctype="multipart/form-data" class="settings-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label>Profile picture<input type="file" name="profile_picture" accept="image/jpeg,image/png,image/gif,image/webp"></label>
+      <label>Display name<input name="display_name" maxlength="80" value="{{ current_user.display_name }}" required></label>
+      <label>Username<input name="username" maxlength="30" value="{{ current_user.username }}" required></label>
+      <label>Bio<textarea name="bio" maxlength="160">{{ current_user.bio or '' }}</textarea></label>
+      <label>Website<input type="url" name="website" maxlength="255" value="{{ current_user.website or '' }}"></label>
+      <fieldset><legend>Change password</legend>
+        <label>Current password<input type="password" name="current_password" autocomplete="current-password"></label>
+        <label>New password<input type="password" name="new_password" minlength="8" autocomplete="new-password"></label>
+      </fieldset>
+      <button type="submit" class="primary-button">Save changes</button>
+    </form>
+  </div>
+</section>
+{% endblock %}

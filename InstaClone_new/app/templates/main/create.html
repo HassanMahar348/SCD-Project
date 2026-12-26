@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Create · Instagram{% endblock %}
+{% block content %}
+<section class="page-section create-page">
+  <div class="create-composer">
+    <header class="create-composer-header">
+      <h1>Create new post</h1>
+    </header>
+    {% if error %}<p class="form-error" role="alert">{{ error }}</p>{% endif %}
+    <form id="post-create-form" method="post" enctype="multipart/form-data">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="create-media-column">
+        <label class="upload-preview" for="post-image">
+          <img id="post-preview" alt="Selected post preview" hidden>
+          <span id="post-preview-placeholder">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+            <b>Drag photos here</b>
+            <small>Select a photo from your computer</small>
+          </span>
+        </label>
+        <input class="create-file-input" id="post-image" name="image" type="file" accept="image/jpeg,image/png,image/gif,image/webp" required>
+        <button id="post-file-trigger" class="primary-link create-select-button" type="button">Select from computer</button>
+      </div>
+      <div class="create-caption-column">
+        <div class="create-user">{{ current_user.username }}</div>
+        <label for="post-caption">Caption</label>
+        <textarea id="post-caption" name="caption" maxlength="2200" rows="8" placeholder="Write a caption…"></textarea>
+        <div class="create-caption-meta"><span id="post-caption-count">0</span>/2200</div>
+        <button class="primary-button" type="submit">Share</button>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}

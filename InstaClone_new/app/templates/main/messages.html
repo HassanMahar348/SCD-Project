@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Messages · Instagram{% endblock %}
+{% block content %}
+<section class="messages-layout dm-layout">
+  <aside class="thread-list">
+    <header><h1>{{ current_user.username }}</h1><a href="{{ url_for('main.explore') }}" aria-label="Find users">＋</a></header>
+    <div class="messages-search"><input id="dm-search" type="search" placeholder="Search" aria-label="Search messages"></div>
+    <div id="conversation-list" class="conversation-list"><p class="empty-thread">Loading conversations…</p></div>
+  </aside>
+  <section id="conversation-view" class="conversation-view">
+    <div class="conversation-empty">
+      <div class="message-circle">♡</div>
+      <h2>Your messages</h2>
+      <p>Select a conversation or message someone from their profile.</p>
+    </div>
+  </section>
+</section>
+{% endblock %}

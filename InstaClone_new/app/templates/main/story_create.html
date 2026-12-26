@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Add story · Instagram{% endblock %}
+{% block content %}
+<section class="page-section story-create-page">
+  <div class="story-create-composer">
+    <h1>Add to your story</h1>
+    {% if error %}<p class="form-error" role="alert">{{ error }}</p>{% endif %}
+    <form id="story-create-form" method="post" enctype="multipart/form-data">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label class="story-upload-preview" for="story-media">
+        <img id="story-preview" alt="Story preview" hidden>
+        <video id="story-video-preview" controls muted hidden></video>
+        <span id="story-preview-placeholder">＋<b>Choose image or video</b></span>
+      </label>
+      <input id="story-media" name="media" type="file" accept="image/jpeg,image/png,image/gif,image/webp,video/mp4,video/webm" required>
+      <label for="story-caption">Caption</label>
+      <textarea id="story-caption" name="caption" maxlength="500" rows="3" placeholder="Optional caption"></textarea>
+      <button class="primary-button" type="submit">Share story</button>
+    </form>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Sign up · Instagram{% endblock %}
+{% block body_class %}auth-page{% endblock %}
+{% block shell %}
+<main class="auth-shell">
+  <section class="auth-card">
+    <h1 class="wordmark auth-wordmark">Instagram</h1>
+    <p class="auth-lead">Sign up to see photos and videos from people you follow.</p>
+    <form method="post" novalidate>
+      {{ form.hidden_tag() }}
+      {{ form.email(class="auth-field", placeholder="Email", autocomplete="email") }}
+      {{ form.display_name(class="auth-field", placeholder="Full name", autocomplete="name") }}
+      {{ form.username(class="auth-field", placeholder="Username", autocomplete="username") }}
+      {{ form.password(class="auth-field", placeholder="Password", autocomplete="new-password") }}
+      {% for field in form %}
+        {% for error in field.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+      {% endfor %}
+      {{ form.submit(class="primary-button", data_loading="Signing up…") }}
+    </form>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}<p class="auth-message {{ category }}">{{ message }}</p>{% endfor %}
+    {% endwith %}
+  </section>
+  <section class="auth-card auth-switch">Have an account? <a href="{{ url_for('auth.login') }}">Log in</a></section>
+</main>
+{% endblock %}

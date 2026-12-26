@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}{{ owner.username }} · Stories{% endblock %}
+{% block body_class %}story-viewer-body{% endblock %}
+{% block shell %}
+<section class="story-viewer" data-story-index="0" tabindex="0" aria-label="Story viewer">
+  <div class="story-progress" aria-hidden="true">
+    {% for story in stories %}<span><i></i></span>{% endfor %}
+  </div>
+  <header class="story-viewer-header">
+    <div class="story-owner"><span class="story-owner-avatar">{{ owner.username[0]|upper }}</span><strong>{{ owner.username }}</strong></div>
+    <a class="story-close" href="{{ url_for('main.home') }}" aria-label="Close stories">×</a>
+  </header>
+  <button class="story-nav story-prev" type="button" aria-label="Previous story">‹</button>
+  <button class="story-nav story-next" type="button" aria-label="Next story">›</button>
+  {% for story in stories %}
+  <article class="story-slide {% if loop.first %}active{% endif %}" data-story-id="{{ story.id }}" data-media-type="{{ story.media_type }}" {% if not loop.first %}hidden{% endif %}>
+    {% if story.media_type == "video" %}
+    <video class="story-media" src="{{ url_for('main.story_media', filename=story.media_path) }}" playsinline muted></video>
+    {% else %}
+    <img class="story-media" src="{{ url_for('main.story_media', filename=story.media_path) }}" alt="{{ story.caption or 'Story image' }}">
+    {% endif %}
+    {% if story.caption %}<p class="story-caption">{{ story.caption }}</p>{% endif %}
+    {% if owner.id == current_user.id %}<p class="story-view-count">{{ story.views|length }} views</p>{% endif %}
+  </article>
+  {% endfor %}
+  {% if owner.id == current_user.id %}
+  <button class="story-delete" type="button">Delete story</button>
+  {% endif %}
+</section>
+{% endblock %}

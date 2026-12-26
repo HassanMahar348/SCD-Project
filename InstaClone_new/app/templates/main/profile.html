@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}{{ profile_user.username }} · Instagram{% endblock %}
+{% block content %}
+<section class="profile-page">
+  <header class="profile-header">
+    {% if profile_user.profile_picture %}
+      <img class="profile-avatar profile-avatar-image" src="{{ url_for('main.uploaded_file', filename=profile_user.profile_picture) }}" alt="{{ profile_user.username }} profile picture">
+    {% else %}
+      <div class="profile-avatar">{{ profile_user.username[0]|upper }}</div>
+    {% endif %}
+    <div class="profile-info">
+      <div class="profile-title">
+        <h1>{{ profile_user.username }}</h1>
+        {% if profile_user.id == current_user.id %}
+          <a class="profile-edit-label" href="{{ url_for('main.edit_profile') }}">Edit profile</a>
+        {% else %}
+          <button class="profile-follow-button" data-user-id="{{ profile_user.id }}" data-following="{{ 'true' if is_following else 'false' }}">
+            {{ "Following" if is_following else "Follow" }}
+          </button>
+          <button type="button" class="profile-message-button" data-user-id="{{ profile_user.id }}">Message</button>
+        {% endif %}
+      </div>
+      <dl class="profile-counts">
+        <div><dt>{{ posts|length }}</dt><dd>posts</dd></div>
+        <div><a href="{{ url_for('main.followers_list', username=profile_user.username) }}"><dt class="follower-count">{{ follower_count }}</dt><dd>followers</dd></a></div>
+        <div><a href="{{ url_for('main.following_list', username=profile_user.username) }}"><dt>{{ following_count }}</dt><dd>following</dd></a></div>
+      </dl>
+    </div>
+    <div class="profile-bio">
+      <strong>{{ profile_user.display_name }}</strong>
+      {% if profile_user.bio %}<p>{{ profile_user.bio }}</p>{% endif %}
+      {% if profile_user.website %}<p><a href="{{ profile_user.website }}" rel="noopener nofollow">{{ profile_user.website }}</a></p>{% endif %}
+    </div>
+  </header>
+  <nav class="profile-tabs" aria-label="Profile sections">
+    <a class="active" href="{{ url_for('main.profile_view', username=profile_user.username) }}">Posts</a>
+    {% if profile_user.id == current_user.id %}<a href="{{ url_for('main.saved_posts', username=profile_user.username) }}">Saved</a>{% endif %}
+  </nav>
+  {% if posts %}
+    <div class="profile-grid">
+      {% for post in posts %}
+        <a href="{{ url_for('main.post_detail', post_id=post.id) }}" aria-label="Open post">
+          <img src="{{ url_for('main.uploaded_file', filename=post.media_path) }}" alt="{{ post.caption or 'Post' }}">
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="profile-empty"><span>▦</span><h2>{% if profile_user.id == current_user.id %}Share photos{% else %}No posts yet{% endif %}</h2>
+      <p>{% if profile_user.id == current_user.id %}When you share photos, they’ll appear on your profile.{% else %}When {{ profile_user.username }} shares photos, they’ll appear here.{% endif %}</p>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

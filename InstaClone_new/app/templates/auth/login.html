@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Log in · Instagram{% endblock %}
+{% block body_class %}auth-page{% endblock %}
+{% block shell %}
+<main class="auth-shell">
+  <section class="auth-card">
+    <h1 class="wordmark auth-wordmark">Instagram</h1>
+    <form method="post" novalidate>
+      {{ form.hidden_tag() }}
+      {{ form.identifier(class="auth-field", placeholder="Phone number, username, or email", autocomplete="username") }}
+      {{ form.password(class="auth-field", placeholder="Password", autocomplete="current-password") }}
+      {% for error in form.identifier.errors + form.password.errors %}<p class="form-error">{{ error }}</p>{% endfor %}
+      {{ form.submit(class="primary-button", data_loading="Logging in…") }}
+    </form>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}<p class="auth-message {{ category }}">{{ message }}</p>{% endfor %}
+    {% endwith %}
+  </section>
+  <section class="auth-card auth-switch">Don't have an account? <a href="{{ url_for('auth.register') }}">Sign up</a></section>
+</main>
+{% endblock %}
